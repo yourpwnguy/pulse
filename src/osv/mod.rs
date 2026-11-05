@@ -7,7 +7,7 @@
 //!
 //! Because this module is the only impure part of the pipeline, no trait is
 //! needed to make the rest of the program testable (the pure functions can be
-//! called with hand-built values directly. That is why v0.1.0 has no
+//! called with hand-built values directly. That is why pulse has no
 //! `AdvisorySource` trait with exactly one implementation).
 
 pub mod cache;

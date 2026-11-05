@@ -1,4 +1,4 @@
-# pulse - Architecture (v0.1.0)
+# pulse - Architecture
 
 ## What this is
 
@@ -80,7 +80,7 @@ All the logic worth getting right - CVSS scoring, version-range matching, alias
 merging, prioritisation - is a **pure function over owned values**. I/O lives in
 two leaf modules (`lockfile`, `osv`) that make no decisions.
 
-This is why **v0.1.0 has no traits.** The reference implementation defined three
+This is why **pulse has no traits.** The reference implementation defined three
 (`Parser`, `AdvisorySource`, `Store`), each with exactly one unit-struct
 implementation, in order to be testable. But a trait with one implementor isn't
 an abstraction, it's indirection charging rent - you pay in `dyn` dispatch,
@@ -350,8 +350,8 @@ The safety boundary is the whole design. `--fix` only ever runs
 `cargo update -p <name>`, which is bounded by the manifest's existing
 requirements and reversible from version control. It **never** applies a breaking
 change - including a `0.x` minor bump, which Cargo treats as breaking - and never
-edits `Cargo.toml`. Rewriting a manifest is a different level of trust than a
-v0.1.0 has earned.
+edits `Cargo.toml`. Rewriting a manifest is a different level of trust than
+pulse has earned.
 
 `plan()` is pure: report in, upgrades out. It can be asserted against without
 running a subprocess, which is how the "never applies a breaking change" property
