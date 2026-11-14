@@ -32,6 +32,11 @@ const BODY_TTL: u64 = 7 * 24 * 60 * 60;
 /// Match results must not be trusted for long.
 const MATCH_TTL: u64 = 60 * 60;
 
+/// How far ahead of the local clock an entry may claim to be before we stop
+/// trusting it. NTP corrections are tiny; anything larger means the clock moved
+/// backwards since the entry was written, and its age can no longer be measured.
+const MAX_CLOCK_SKEW: u64 = 5 * 60;
+
 /// Bumped when the on-disk shape changes incompatibly.
 const VERSION: u32 = 1;
 
@@ -55,9 +60,20 @@ impl<T> Entry<T> {
 
     /// Whether this entry may still be used.
     fn fresh(&self, ttl: u64) -> bool {
-        // A future timestamp means the clock moved; treat it as stale rather than
-        // trusting it forever.
-        self.version == VERSION && now().saturating_sub(self.stored_at) < ttl
+        if self.version != VERSION {
+            return false;
+        }
+
+        let now = now();
+        // A timestamp well ahead of the local clock means the clock moved
+        // backwards since the entry was written, so its age cannot be measured
+        // and it could otherwise look fresh forever. Treat it as stale. Small
+        // skew is normal NTP correction, so allow a short grace window.
+        if self.stored_at > now.saturating_add(MAX_CLOCK_SKEW) {
+            return false;
+        }
+
+        now.saturating_sub(self.stored_at) < ttl
     }
 }
 
@@ -289,15 +305,29 @@ mod tests {
     }
 
     #[test]
-    fn entries_from_a_future_clock_are_not_trusted_forever() {
-        let skewed: Entry<u32> = Entry {
+    fn a_far_future_timestamp_is_stale_but_small_skew_is_fine() {
+        let now = now();
+        let slight_skew: Entry<u32> = Entry {
             version: VERSION,
-            stored_at: now() + 10_000,
+            stored_at: now + 30,
             value: 1,
         };
-        // saturating_sub yields 0, which is "just written" (acceptable, and
-        // crucially it expires normally once the clock catches up).
-        assert!(skewed.fresh(MATCH_TTL));
+        assert!(
+            slight_skew.fresh(MATCH_TTL),
+            "small NTP corrections must not invalidate the cache"
+        );
+
+        let skewed: Entry<u32> = Entry {
+            version: VERSION,
+            stored_at: now + MAX_CLOCK_SKEW + 10_000,
+            value: 1,
+        };
+        assert!(
+            !skewed.fresh(MATCH_TTL),
+            "a far-future timestamp cannot be trusted to expire"
+        );
+        // The body TTL is long, but a broken clock is still a broken clock.
+        assert!(!skewed.fresh(BODY_TTL));
     }
 
     #[test]
