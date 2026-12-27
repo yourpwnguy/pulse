@@ -1,15 +1,24 @@
 <div align="center">
-
-# pulse
-
-**Dependency vulnerability triage with priorities, fix effort, and ready-to-run commands**
-
-[![CI](https://github.com/yourpwnguy/pulse/actions/workflows/ci.yml/badge.svg?style=flat-square)](https://github.com/yourpwnguy/pulse/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/yourpwnguy/pulse?style=flat-square)](https://github.com/yourpwnguy/pulse/releases)
-[![Rust](https://img.shields.io/badge/rust-1.88+-ff9e64?style=flat-square&logo=rust)](https://www.rust-lang.org)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](./LICENSE)
-
+  <h1>pulse</h1>
+  <h4>dependency vulnerability triage with priorities, fix effort, and ready-to-run commands</h4>
+  <br>
+  <a href="https://github.com/yourpwnguy/pulse">
+    <img src="https://img.shields.io/badge/rust-1.88+-ff9e64?labelColor=1C2325&style=for-the-badge">
+  </a>
+  <a href="https://github.com/yourpwnguy/pulse/issues">
+    <img src="https://img.shields.io/github/issues/yourpwnguy/pulse?color=ff9e64&labelColor=1C2325&style=for-the-badge">
+  </a>
+  <a href="https://github.com/yourpwnguy/pulse/stargazers">
+    <img src="https://img.shields.io/github/stars/yourpwnguy/pulse?color=fab387&labelColor=1C2325&style=for-the-badge">
+  </a>
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/github/license/yourpwnguy/pulse?color=FCA2AA&labelColor=1C2325&style=for-the-badge">
+  </a>
+  <br>
+  <br>
 </div>
+
+---
 
 pulse is a security tool for Rust projects that checks your locked dependencies for known vulnerabilities and builds a plan for fixing them. It reads `Cargo.lock`, looks up each package in the OSV database, and ranks the findings by severity, whether a patch exists, and how much work the upgrade needs. Every finding also gets a short reason and the exact command to run.
 
@@ -85,6 +94,42 @@ Exit codes are `0` for a clean run, `1` for findings that meet the gate, and `2`
 4. Score each advisory from its CVSS v3 vector, or use the database rating when there is no vector. Resolve the fix from the version range that contains the installed version.
 5. Merge advisories that describe the same issue, sort the findings, and print the report.
 6. With `--fix`, run the safe updates, verify the lockfile, and scan again.
+
+## Example output
+
+```
+
+  ╭──────────────────────────────────────────────────────────────────────────────╮
+  │  ♡  pulse  doki is watching                                                ✧ │
+  │  3 issues  3 fixable now                                                     │
+  │  ▰▰▰▰▰▰▰▰▰▰▰▰  3 of 3 fixable right now                                    ✧ │
+  │  oldest 204d   3 unrated                                                     │
+  │  215 packages · 1 project                                                    │
+  ╰──────────────────────────────────────────────────────────────────────────────╯
+
+      ╱╲___╱╲
+     ( ˶>ω<˶ )   ♡ everything is fixable!
+      ╲     ╱
+       ╲___╱
+
+  ▸ cargo update -p bytes                                                                                 fixes 1 of 3
+    or pulse --fix  to apply all 3
+
+  ◇ when you can   3
+    bytes 1.10.1 → 1.11.1                           drop-in   medium      via reqwest → bytes
+      cargo update -p bytes
+      bytes has integer overflow in BytesMut::reserve                                      GHSA-434x-w66g-qw3r  204d
+    h2 0.4.12 → 0.4.16                              quick     unknown     via reqwest → h2
+      cargo update -p h2
+      h2 unbounded empty DATA frames                                                           RUSTSEC-2026-0258  9d
+    crossbeam-epoch 0.9.18 → 0.9.20                 quick     unknown
+      via rayon → rayon-core → crossbeam-deque → crossbeam-epoch
+      cargo update -p crossbeam-epoch
+      Invalid pointer dereference in `fmt::Pointer` impl for `Atomic` and `Shared` when t…    RUSTSEC-2026-0204  51d
+
+  ! 3 unrated
+  pulse --fix   upgrade these for you, then re-check
+```
 
 ## Limits
 
