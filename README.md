@@ -1,233 +1,100 @@
 <div align="center">
-  <h1>pulse</h1>
-  <h4>dependency vulnerability triage that doesn't suck</h4>
-  <br>
-  <a href="https://github.com/yourpwnguy/pulse">
-    <img src="https://img.shields.io/badge/rust-1.88+-ff9e64?labelColor=1C2325&style=for-the-badge">
-  </a>
-  <a href="https://github.com/yourpwnguy/pulse/issues">
-    <img src="https://img.shields.io/github/issues/yourpwnguy/pulse?color=ff9e64&labelColor=1C2325&style=for-the-badge">
-  </a>
-  <a href="https://github.com/yourpwnguy/pulse/stargazers">
-    <img src="https://img.shields.io/github/stars/yourpwnguy/pulse?color=fab387&labelColor=1C2325&style=for-the-badge">
-  </a>
-  <a href="./LICENSE">
-    <img src="https://img.shields.io/github/license/yourpwnguy/pulse?color=FCA2AA&labelColor=1C2325&style=for-the-badge">
-  </a>
-  <br>
-  <br>
+
+# pulse
+
+**Dependency vulnerability triage with priorities, fix effort, and ready-to-run commands**
+
+[![CI](https://github.com/yourpwnguy/pulse/actions/workflows/ci.yml/badge.svg?style=flat-square)](https://github.com/yourpwnguy/pulse/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/yourpwnguy/pulse?style=flat-square)](https://github.com/yourpwnguy/pulse/releases)
+[![Rust](https://img.shields.io/badge/rust-1.88+-ff9e64?style=flat-square&logo=rust)](https://www.rust-lang.org)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](./LICENSE)
+
 </div>
 
----
+pulse is a security tool for Rust projects that checks your locked dependencies for known vulnerabilities and builds a plan for fixing them. It reads `Cargo.lock`, looks up each package in the OSV database, and ranks the findings by severity, whether a patch exists, and how much work the upgrade needs. Every finding also gets a short reason and the exact command to run.
 
-## Why does this exist?
+`cargo audit` tells you what is vulnerable. pulse also tells you what to do next, so you can start with the fix that gives the most value for the least effort. Every finding is sorted into one of four groups: fix now, when you can, blocked upstream, and worth knowing. The report shows the fix version, the effort level, and the command for each one.
 
-Because `cargo audit` tells you what's wrong but not what to do about it.
+It can scan one project or many at once. Advisory data is cached between runs, and `--fix` can apply the safe upgrades for you.
 
-I have a project with 300 dependencies. I run `cargo audit` and it spits out a wall of CVEs. Cool. Now what? Do I fix them all? Which ones actually matter? Which ones can I fix with one command versus which ones require rewriting half my codebase?
+## What you get
 
-That's the problem pulse solves. It doesn't just find vulnerabilities - it tells you the order to fix them, how hard each one is, and exactly which command to run. One finding, one command, done.
+- Dependency graph for every lockfile, with direct and transitive packages and the path that pulled them in (for example `via chrono → time`)
+- Four priority groups: fix now, when you can, blocked upstream, worth knowing
+- Fix version, effort level, and copy-paste command for each finding
+- `--fix` applies safe upgrades, checks the lockfile to confirm the version changed, and scans again
+- JSON output for CI and scripts
+- Local cache for OSV results, with `--fresh` to bypass it
+- Scans nested projects and skips `target`, `vendor`, `node_modules`, `.git`, and `.cargo`
+- Ignore list for projects you do not want to scan
 
----
+## Install
 
-## What it does
+Download a binary from [releases](https://github.com/yourpwnguy/pulse/releases) for Linux, macOS, or Windows.
 
-pulse reads your `Cargo.lock`, queries the OSV database, and builds a triage report. Every finding gets sorted into one of four buckets:
-
-- **fix now** - high impact, patch available, run this command
-- **when you can** - patch exists but lower priority
-- **blocked upstream** - no patch yet, watch this issue
-- **worth knowing** - informational, not a real vulnerability
-
-The report shows you exactly what to run. No guessing, no reading 47 separate advisories to figure out which `cargo update` actually helps.
-
----
-
-## Installation
-
-### From source
+Or build from source:
 
 ```bash
 git clone https://github.com/yourpwnguy/pulse.git
-cd pulse/
+cd pulse
 cargo install --path .
 ```
 
-### Using cargo
-
-When it's on crates.io:
-
-```bash
-cargo install pulse
-```
-
-### Pre-built binaries
-
-Check the [releases page](https://github.com/yourpwnguy/pulse/releases) for pre-built binaries for Linux, macOS, and Windows.
-
----
-
 ## Usage
 
-### Basic scan
-
 ```bash
-pulse
+pulse                       # scan the current directory
+pulse /path/to/project      # scan a specific project
+pulse -o json               # JSON output
+pulse --fix                 # apply safe upgrades, then scan again
+pulse -P                    # list projects and stop (no network)
+pulse --fresh               # ignore the cache and query OSV again
 ```
 
-Finds all Cargo.lock files in the current directory and scans them. That's it.
+Exit codes are `0` for a clean run, `1` for findings that meet the gate, and `2` for a tool error. The default gate is `fix now`.
 
-### Scan a specific project
+## All the flags
 
-```bash
-pulse /path/to/project
-```
+| Flag | Short | What it does |
+|------|-------|--------------|
+| `--fix` | | Apply every safe upgrade, then scan again |
+| `--fresh` | | Re-query OSV instead of using the cache |
+| `--projects` | `-P` | List the projects that were found and stop |
+| `--exclude <NAME>` | `-x` | Skip projects matching NAME for this run (repeatable) |
+| `--ignore <NAME>` | | Always skip projects matching NAME |
+| `--unignore <NAME>` | | Stop always skipping NAME |
+| `--output <text\|json>` | `-o` | Output format (default: text) |
+| `--full` | `-f` | Include an excerpt of each advisory and a link |
+| `--all` | `-a` | Also list unmaintained and yanked crates |
+| `--no-color` | `-C` | Turn off colour (or set `NO_COLOR`) |
+| `--no-save` | | Do not save this run for progress comparison |
+| `--fail-on <LEVEL>` | `-F` | When to exit non-zero: urgent, fixable, anything, never |
 
-### JSON output
+## What the groups mean
 
-For CI pipelines or scripting:
-
-```bash
-pulse --format json
-```
-
-### Fix vulnerabilities automatically
-
-```bash
-pulse --fix
-```
-
-This runs `cargo update` for each fixable package. If that doesn't work because of Cargo.toml version caps, it automatically tries `cargo add` to update the requirement.
-
-### See what was skipped
-
-```bash
-pulse --projects
-```
-
-Shows which projects were found, which were scanned, and which were excluded.
-
----
+- **fix now**: high or critical impact and a patch exists
+- **when you can**: a patch exists, but the impact is lower or unrated
+- **blocked upstream**: no patch exists yet
+- **worth knowing**: a maintenance notice, such as an unmaintained or yanked crate
 
 ## How it works
 
-### Dependency graph traversal
+1. Find `Cargo.lock` files under the paths and skip build output and vendored folders.
+2. Parse each lockfile and build the dependency graph, so the report knows why a package is present.
+3. Send the packages to OSV in batches and cache the results.
+4. Score each advisory from its CVSS v3 vector, or use the database rating when there is no vector. Resolve the fix from the version range that contains the installed version.
+5. Merge advisories that describe the same issue, sort the findings, and print the report.
+6. With `--fix`, run the safe updates, verify the lockfile, and scan again.
 
-pulse doesn't just check your direct dependencies. It walks the entire dependency tree and figures out *why* each package is present. If `time` is vulnerable and it's there because of `chrono`, you'll see that in the report.
+## Limits
 
-### Smart triage
+- Only Cargo is supported.
+- There is no reachability analysis. The tool cannot tell whether your code calls the vulnerable function.
+- OSV is the only advisory source.
+- Dev and build dependencies are not separated, because `Cargo.lock` does not record that.
+- CVSS v4 vectors are not scored and show as unrated.
 
-Not all vulnerabilities are equal. pulse considers:
-
-- **Severity** - CVSS score when available
-- **Fix availability** - is there a patched version?
-- **Effort** - can you upgrade with `cargo update` or does it require a breaking change?
-- **Ownership** - is this your direct dependency or transitive?
-
-A critical vulnerability with an easy fix gets priority over a medium one with no patch.
-
-### Verified fixes
-
-When `--fix` runs, it doesn't just trust the exit code. It checks the lockfile afterwards to confirm the version actually changed. If `cargo update` succeeds but the package doesn't move (because of a version cap), it tries `cargo add` instead.
-
-### Live animation
-
-While scanning, pulse shows a live terminal animation with Doki the cat. It blinks, sniffs, reads, and reacts to what it finds. Sounds silly, makes the 2-second scan feel faster.
-
----
-
-## Example output
-
-```
-
-  ╭──────────────────────────────────────────────────────────────────────────────╮
-  │  ♡  pulse  doki is watching                                                ✧ │
-  │  3 issues  3 fixable now                                                     │
-  │  ▰▰▰▰▰▰▰▰▰▰▰▰  3 of 3 fixable right now                                    ✧ │
-  │  oldest 204d   3 unrated                                                     │
-  │  215 packages · 1 project                                                    │
-  ╰──────────────────────────────────────────────────────────────────────────────╯
-
-      ╱╲___╱╲
-     ( ˶>ω<˶ )   ♡ everything is fixable!
-      ╲     ╱
-       ╲___╱
-
-  ▸ cargo update -p bytes                                                                                 fixes 1 of 3
-    or pulse --fix  to apply all 3
-
-  ◇ when you can   3
-    bytes 1.10.1 → 1.11.1                           drop-in   medium      via reqwest → bytes
-      cargo update -p bytes
-      bytes has integer overflow in BytesMut::reserve                                      GHSA-434x-w66g-qw3r  204d
-    h2 0.4.12 → 0.4.16                              quick     unknown     via reqwest → h2
-      cargo update -p h2
-      h2 unbounded empty DATA frames                                                           RUSTSEC-2026-0258  9d
-    crossbeam-epoch 0.9.18 → 0.9.20                 quick     unknown
-      via rayon → rayon-core → crossbeam-deque → crossbeam-epoch
-      cargo update -p crossbeam-epoch
-      Invalid pointer dereference in `fmt::Pointer` impl for `Atomic` and `Shared` when t…    RUSTSEC-2026-0204  51d
-
-  ! 3 unrated
-  pulse --fix   upgrade these for you, then re-check
-```
-
----
-
-## Architecture
-
-See [ARCHITECTURE.md](docs/ARCHITECTURE.md) for the technical details. The short version:
-
-- Pure functional core, impure shell
-- No async runtime - blocking HTTP is fine for 3 requests
-- OSV is the only network dependency
-- Everything else is parsing and pure logic
-
----
-
-## Current limitations
-
-**Cargo only** - Rust is the ecosystem I work in. Adding npm, pip, or go support would require different lockfile parsers and advisory sources. Not impossible, just not what I needed.
-
-**No reachability analysis** - pulse tells you if a package is vulnerable, not if your code actually calls the vulnerable function. That's a much harder problem that requires call graph analysis.
-
-**Single advisories source** - uses OSV. The RustSec advisory database is the most comprehensive for Rust, and OSV includes it. If you need NVD or other sources, that would be a separate integration.
-
----
-
-## Roadmap
-
-### Probably soon
-
-- Shell completions for bash, zsh, fish
-- `--summary` flag for quick one-liner output
-- Integration with GitHub Actions for PR comments
-
-### Maybe eventually
-
-- npm support (lockfile v2/v3 parsing)
-- Python support (requirements.txt, poetry.lock)
-- Reachability hints using `cargo rustc -- --emit=metadata`
-
-### If there's demand
-
-- Web UI for teams
-- Slack/Discord notifications for new advisories
-- Custom severity overrides
-
----
-
-## Why "pulse"?
-
-A security tool should have a pulse. The name is literal - there's a heartbeat animation while it scans. Also, "pulse" is short, memorable, and wasn't taken on crates.io.
-
----
-
-## Contributing
-
-If you want to contribute, feel free to open issues for bugs or feature requests. Pull requests are welcome for fixes and new features.
-
----
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and the module layout.
 
 ## License
 
