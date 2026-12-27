@@ -1,4 +1,5 @@
 <div align="center">
+  <img src="static/pulse-logo.svg" alt="pulse" width="160">
   <h1>pulse</h1>
   <h4>dependency vulnerability triage with priorities, fix effort, and ready-to-run commands</h4>
   <br>
@@ -140,6 +141,20 @@ Exit codes are `0` for a clean run, `1` for findings that meet the gate, and `2`
 - CVSS v4 vectors are not scored and show as unrated.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and the module layout.
+
+## Contributing
+
+Issues and pull requests are welcome. If you find a bug, open an issue with the command you ran and the output you got, so the problem is easy to reproduce.
+
+For a code change, run these before opening a pull request:
+
+```bash
+cargo test
+cargo fmt --all -- --check
+cargo clippy --all-targets -- -D warnings
+```
+
+Keep the change focused on one problem. If you want to add a feature, open an issue first so we can agree on the approach.
 
 ## License
 

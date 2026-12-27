@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="pulse logo: a cute pink heart with a pulsing glow">
+  <defs>
+    <linearGradient id="heart" x1="0.15" y1="0.08" x2="0.85" y2="0.95">
+      <stop offset="0" stop-color="#FFC4E4"/>
+      <stop offset="0.42" stop-color="#FF7DB7"/>
+      <stop offset="1" stop-color="#FF4A96"/>
+    </linearGradient>
+
+    <radialGradient id="shine" cx="0.32" cy="0.22" r="0.42">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+
+    <path id="heart-shape" d="M 256 402 C 232 382 104 292 104 188 C 104 136 144 100 194 100 C 222 100 244 114 256 138 C 268 114 290 100 318 100 C 368 100 408 136 408 188 C 408 292 280 382 256 402 Z"/>
+  </defs>
+
+  <!-- pulsing echoes -->
+  <use href="#heart-shape" transform="translate(256 256) scale(1.33) translate(-256 -256)" fill="none" stroke="#FF8CC2" stroke-opacity="0.14" stroke-width="5"/>
+  <use href="#heart-shape" transform="translate(256 256) scale(1.22) translate(-256 -256)" fill="none" stroke="#FF8CC2" stroke-opacity="0.28" stroke-width="5"/>
+  <use href="#heart-shape" transform="translate(256 256) scale(1.11) translate(-256 -256)" fill="none" stroke="#FF9ECD" stroke-opacity="0.48" stroke-width="5"/>
+
+  <!-- heart -->
+  <use href="#heart-shape" fill="url(#heart)"/>
+  <use href="#heart-shape" fill="url(#shine)"/>
+
+  <!-- glossy highlights -->
+  <ellipse cx="176" cy="162" rx="48" ry="28" transform="rotate(-28 176 162)" fill="#FFFFFF" opacity="0.42" filter="url(#soft)"/>
+  <ellipse cx="152" cy="138" rx="13" ry="9" transform="rotate(-28 152 138)" fill="#FFFFFF" opacity="0.75" filter="url(#soft)"/>
+
+  <!-- blush -->
+  <ellipse cx="168" cy="288" rx="27" ry="15" fill="#FF5C9A" opacity="0.55" filter="url(#soft)"/>
+  <ellipse cx="344" cy="288" rx="27" ry="15" fill="#FF5C9A" opacity="0.55" filter="url(#soft)"/>
+
+  <!-- eyes -->
+  <g fill="#3A1428">
+    <ellipse cx="204" cy="246" rx="15" ry="20"/>
+    <ellipse cx="308" cy="246" rx="15" ry="20"/>
+  </g>
+  <g fill="#FFFFFF">
+    <circle cx="199" cy="239" r="6"/>
+    <circle cx="303" cy="239" r="6"/>
+    <circle cx="209" cy="253" r="2.6" opacity="0.8"/>
+    <circle cx="313" cy="253" r="2.6" opacity="0.8"/>
+  </g>
+
+  <!-- mouth -->
+  <path d="M 234 282 Q 245 298 256 282 Q 267 298 278 282" fill="none" stroke="#4A1A33" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- sparkles -->
+  <path d="M 428 112 Q 430 128 446 130 Q 430 132 428 148 Q 426 132 410 130 Q 426 128 428 112 Z" fill="#FFC86B"/>
+  <path d="M 92 322 Q 94 336 108 338 Q 94 340 92 354 Q 90 340 76 338 Q 90 336 92 322 Z" fill="#FFB6DB"/>
+  <path d="M 380 398 Q 381 407 390 408 Q 381 409 380 418 Q 379 409 370 408 Q 379 407 380 398 Z" fill="#FFC4E0"/>
+  <path d="M 118 124 Q 119 131 126 132 Q 119 133 118 140 Q 117 133 110 132 Q 117 131 118 124 Z" fill="#FFC86B" opacity="0.85"/>
+</svg>
