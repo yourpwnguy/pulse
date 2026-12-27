@@ -217,12 +217,12 @@ fn resolve_dependency(
     match version {
         // Disambiguated form: match the exact version.
         Some(version) => candidates
-      .iter()
-      .copied()
-      .find(|&i| packages[i].version == version)
-      // A version that doesn't match anything means a malformed lockfile;
-      // fall back to the name so the package still appears in the graph.
-      .or_else(|| candidates.first().copied()),
+            .iter()
+            .copied()
+            .find(|&i| packages[i].version == version)
+            // A version that doesn't match anything means a malformed lockfile;
+            // fall back to the name so the package still appears in the graph.
+            .or_else(|| candidates.first().copied()),
         None => candidates.first().copied(),
     }
 }

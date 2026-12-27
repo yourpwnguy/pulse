@@ -149,8 +149,7 @@ impl Client {
                 // that a mis-parsed range shows up as a missing finding rather
                 // than a confidently wrong one.
                 .filter(|advisory| {
-                    advisory.affected.intervals.is_empty()
-                        && advisory.affected.versions.is_empty()
+                    advisory.affected.intervals.is_empty() && advisory.affected.versions.is_empty()
                         || advisory.affected.contains(&package.version)
                 })
                 .collect();
